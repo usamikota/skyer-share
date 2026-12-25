@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>若桜線 シカ衝突防止ドローン実証｜飛行までの段取り（令和8年12月19日時点）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@700;800;900&family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0A2A5B; --navy-deep:#061A3D; --green:#08F57C; --ink:#0A2447; --ink-soft:#2B4467;
+  --line:#D3DEEC; --pale:#EEF4FB; --tint:#D2FCE6; --white:#fff; --grey:#E3E8EF;
+  --font-ja:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","YuGothic",Meiryo,sans-serif;
+  --font-en:"Jost","Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;font-family:var(--font-ja);font-size:20px;font-weight:700;line-height:1.9;color:var(--ink);background:var(--white);-webkit-text-size-adjust:100%;font-feature-settings:"palt"}
+a{color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;word-break:break-all}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+
+/* ナビ */
+nav{position:sticky;top:0;z-index:10;background:var(--navy-deep);border-bottom:6px solid var(--green)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:4px 6px;padding-top:10px;padding-bottom:10px}
+nav a{color:#fff;text-decoration:none;font-family:var(--font-en);font-weight:900;font-size:17px;padding:8px 14px;border-radius:6px;line-height:1.3;letter-spacing:.04em}
+nav a:hover,nav a:focus{background:var(--green);color:var(--navy)}
+
+/* 帯 */
+section{padding:84px 0}
+.band-navy{background:var(--navy);color:#fff}
+.band-pale{background:var(--pale)}
+.hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy-deep) 100%);color:#fff;padding:92px 0 76px}
+.hero .kicker{display:inline-block;background:var(--green);color:var(--navy);font-weight:900;font-size:19px;padding:6px 18px;margin-bottom:26px;letter-spacing:.06em}
+h1{font-size:clamp(40px,6.4vw,78px);font-weight:900;line-height:1.25;margin:0 0 26px;letter-spacing:.02em}
+h1 span{color:var(--green)}
+.hero p.lead{font-size:clamp(20px,2.3vw,26px);font-weight:900;line-height:1.8;margin:0;max-width:900px}
+.hero .meta{margin-top:34px;font-size:19px;font-weight:900;border-top:3px solid var(--green);padding-top:18px}
+h2{font-size:clamp(32px,4.4vw,52px);font-weight:900;line-height:1.3;margin:0 0 14px;letter-spacing:.02em}
+h2 .no{display:table;font-family:var(--font-en);font-size:22px;letter-spacing:.16em;color:var(--navy);background:var(--green);padding:2px 14px;margin-bottom:14px;line-height:1.5}
+h3{font-size:clamp(24px,2.8vw,32px);font-weight:900;line-height:1.4;margin:52px 0 16px;padding-left:16px;border-left:10px solid var(--green)}
+p{margin:0 0 20px}
+.sub{font-size:clamp(21px,2.3vw,26px);font-weight:900;margin-bottom:34px}
+.mk{font-weight:900;background:linear-gradient(transparent 56%,var(--green) 56%);padding:0 2px}
+
+/* 大きい数字カード */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin:34px 0 8px}
+.card{background:#fff;color:var(--ink);border:5px solid var(--navy);border-radius:12px;padding:22px 24px}
+.card .lab{font-size:18px;font-weight:900;display:block;margin-bottom:4px}
+.card .num{font-family:var(--font-en);font-size:clamp(34px,4.6vw,54px);font-weight:900;line-height:1.2;display:block;color:var(--navy)}
+.card .num small{font-size:.5em;font-weight:900;font-family:var(--font-ja)}
+.card .note{font-size:17px;font-weight:700;line-height:1.6;display:block;margin-top:8px}
+.band-navy .card{border-color:var(--green)}
+
+/* ステータス */
+.chip{display:inline-block;font-size:16px;font-weight:900;line-height:1.2;padding:6px 12px;border-radius:5px;white-space:nowrap;vertical-align:middle;border:3px solid var(--navy-deep)}
+.c-ok{background:var(--green);color:var(--navy-deep)}
+.c-wip{background:#fff;color:var(--navy-deep)}
+.c-ask{background:var(--navy-deep);color:#fff}
+.c-plan{background:var(--pale);color:var(--navy-deep);border-style:dashed}
+.legend{display:flex;flex-wrap:wrap;gap:14px 28px;margin:26px 0 0;font-size:18px}
+.legend div{display:flex;align-items:center;gap:10px}
+
+/* 表 */
+.tbl{overflow-x:auto;margin:22px 0 10px;border:4px solid var(--navy-deep);border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:19px;color:var(--ink)}
+th,td{padding:16px 18px;text-align:left;vertical-align:top;border-bottom:2px solid var(--navy-deep);line-height:1.65}
+tr:last-child td{border-bottom:none}
+tbody td:first-child{min-width:10.5em}
+.flyer tbody td:first-child{min-width:0}
+thead th{background:var(--navy-deep);color:#fff;font-weight:900;font-size:18px;border-bottom:none;white-space:nowrap}
+td.big{font-family:var(--font-en);font-size:24px;font-weight:900;white-space:nowrap;color:var(--navy)}
+tr.hl td{background:var(--tint)}
+tr.ng td{background:var(--grey);color:var(--ink-soft)}
+tr.ng td.big{color:var(--ink-soft)}
+
+/* 箱 */
+.box{border:5px solid var(--navy-deep);border-radius:12px;padding:26px 30px;margin:26px 0;background:#fff;color:var(--ink)}
+.box.alert{border-top:18px solid var(--green)}
+.box.green{background:var(--green);border-color:var(--navy-deep);color:var(--navy-deep)}
+.box h4{font-size:25px;font-weight:900;margin:0 0 10px;line-height:1.4}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+ul,ol{margin:0 0 20px;padding-left:1.4em}
+li{margin-bottom:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;margin-top:26px}
+.phase{border-radius:12px;padding:28px 30px;border:5px solid var(--green);background:#fff;color:var(--ink)}
+.phase .tag{display:inline-block;background:var(--navy-deep);color:#fff;font-weight:900;font-size:18px;padding:4px 14px}
+.phase h4{font-size:30px;font-weight:900;margin:12px 0 8px;line-height:1.35}
+.phase .when{display:inline-block;font-size:22px;font-weight:900;background:var(--green);color:var(--navy-deep);padding:2px 14px;margin-bottom:14px;line-height:1.6}
+
+/* 工程 */
+.gantt{overflow-x:auto;margin:26px 0;border:4px solid var(--navy-deep);border-radius:10px;background:#fff}
+.g{display:grid;grid-template-columns:250px repeat(10,minmax(74px,1fr));min-width:1020px;color:var(--ink)}
+.g>div{padding:12px 8px;border-bottom:2px solid var(--navy-deep);border-right:1px solid #8a97a8;font-size:16px;font-weight:900;line-height:1.35;text-align:center}
+.g .h{background:var(--navy-deep);color:#fff;border-right-color:#fff;font-family:var(--font-en)}
+.g .h.off{background:#4A6283}
+.g .l{text-align:left;font-size:18px;background:var(--pale);border-right:2px solid var(--navy-deep)}
+.g .b1{background:var(--ink-soft);color:#fff} .g .b2{background:#fff;color:var(--navy-deep);box-shadow:inset 0 0 0 4px var(--navy)}
+.g .b3{background:var(--navy);color:#fff} .g .b4{background:var(--green);color:var(--navy-deep)}
+.g .b5{background:var(--tint);color:var(--navy-deep)} .g .x{background:var(--grey)}
+
+/* チラシ */
+.flyer{background:#fff;color:var(--ink);border:4px solid var(--navy-deep);box-shadow:12px 12px 0 var(--green);padding:44px 48px;margin:34px 0 20px;max-width:900px}
+.flyer .ft{font-size:clamp(28px,3.8vw,42px);font-weight:900;line-height:1.35;margin:0 0 8px;border-bottom:10px solid var(--green);padding-bottom:12px}
+.flyer .fs{font-size:23px;font-weight:900;margin:14px 0 18px}
+.flyer h5{font-size:23px;font-weight:900;margin:28px 0 8px;background:var(--navy-deep);color:#fff;padding:4px 14px;display:inline-block}
+.flyer table{min-width:0;font-size:19px}
+.flyer .tbl{border-width:3px}
+.flyer th{background:var(--pale);color:var(--ink);white-space:nowrap;width:8em;font-weight:900}
+.blank{background:var(--tint);border-bottom:3px solid var(--navy-deep);padding:0 10px;font-weight:900}
+
+.src li{font-size:18px;line-height:1.7}
+footer{background:var(--navy-deep);color:#fff;padding:44px 0;font-size:18px;font-weight:700;border-top:8px solid var(--green)}
+footer strong{font-weight:900;font-size:21px}
+@media (max-width:640px){h1{font-size:31px} body{font-size:18px} section{padding:60px 0} .flyer{padding:26px 22px} .wrap{padding:0 18px} nav a{font-size:15px;padding:6px 9px}}
+@media print{nav{position:static} section,.hero{padding:28px 0} .card,.box,.phase,tr,.flyer{break-inside:avoid} *{-webkit-print-color-adjust:exact;print-color-adjust:exact} html{scroll-padding-top:0}}
+</style>
+</head>
+<body>
+
+<nav aria-label="目次"><div class="wrap">
+  <a href="#gaiyo">1 概要</a><a href="#phase">2 進め方</a><a href="#law">3 国の手続き</a><a href="#schedule">4 日程</a><a href="#safety">5 安全管理</a><a href="#shuchi">6 住民周知</a><a href="#kakunin">7 ご確認事項</a><a href="#src">出典</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="kicker">鳥取県ドローン社会実装モデル創出支援補助金　実証事業</span>
+  <h1>若桜線 シカ衝突防止<br>ドローン実証<br><span>飛行までの段取り</span></h1>
+  <p class="lead">夕方から夜に線路沿いをドローンで飛行し、シカの出没を記録して、音で線路から離す方法を試します。<br>飛行開始までに必要な手続き・日程・皆さまへのご確認事項を1枚にまとめました。</p>
+  <div class="meta">令和8年（2026年）12月19日時点　／　株式会社skyer</div>
+</div></header>
+
+<section id="gaiyo"><div class="wrap">
+  <h2><span class="no">01</span>実証の概要</h2>
+  <p class="sub">何を・いつ・どこで・誰が行うか</p>
+
+  <div class="cards">
+    <div class="card"><span class="lab">実施時期（予定）</span><span class="num">令和9年<br>1月〜2月</span></div>
+    <div class="card"><span class="lab">飛行の時間帯</span><span class="num">16〜23<small>時台</small></span><span class="note">シカが動く時間に合わせます</span></div>
+    <div class="card"><span class="lab">対象路線</span><span class="num">若桜線</span><span class="note">郡家〜若桜 19.2km のうち、対象区間は調整中</span></div>
+  </div>
+
+  <div class="tbl"><table>
+    <thead><tr><th>項目</th><th>内容</th><th>状態</th></tr></thead>
+    <tbody>
+      <tr><td>実施者</td><td>株式会社skyer（鳥取県西伯郡大山町／鳥取支店：鳥取市浜坂 SANDBOX TOTTORI）</td><td><span class="chip c-ok">確定</span></td></tr>
+      <tr><td>事業の位置づけ</td><td>鳥取県「ドローン社会実装モデル創出支援補助金」の交付決定を受けた実証事業（交付決定日 令和8年9月10日／補助対象期間 令和9年3月31日まで／所管 鳥取県商工労働部商工政策課）</td><td><span class="chip c-ok">確定</span></td></tr>
+      <tr><td>連携先</td><td>若桜鉄道株式会社様と協議のうえ実施（令和8年12月15日 協議）</td><td><span class="chip c-ok">確定</span></td></tr>
+      <tr><td>内容①　観察・記録</td><td>線路沿いの上空をドローンで飛行し、赤外線カメラでシカの出没場所・時刻・群れの動きを記録する</td><td><span class="chip c-ok">確定</span></td></tr>
+      <tr><td>内容②　追い払いの試行</td><td>ドローンのスピーカーから音を出し、シカが線路から離れるかを確かめる。<span class="mk">効果があるかどうかは、これから検証する段階です</span></td><td><span class="chip c-ok">確定</span></td></tr>
+      <tr><td>内容③　柵の記録</td><td>保線用の車両に乗車できる機会に、360度カメラで線路沿いの柵の切れ目・未設置箇所を記録する</td><td><span class="chip c-wip">調整中</span></td></tr>
+      <tr><td>対象区間・離着陸場所</td><td>協議では約16kmの区間を重点とする方針。起点・終点と離着陸場所はこれから確定</td><td><span class="chip c-wip">調整中</span></td></tr>
+      <tr><td>実施日程</td><td>具体的な飛行日は、国の承認時期と区間の確定を受けて決定</td><td><span class="chip c-wip">調整中</span></td></tr>
+      <tr><td>国（航空法）の承認</td><td>夜間の飛行などに必要な承認を、これから申請（<a href="#law">3 国の手続き</a>）</td><td><span class="chip c-ask">未申請</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="legend">
+    <div><span class="chip c-ok">確定</span>決まっていること</div>
+    <div><span class="chip c-wip">調整中</span>これから決めること</div>
+    <div><span class="chip c-ask">要確認・未申請</span>確認や手続きが済んでいないこと</div>
+    <div><span class="chip c-plan">予定</span>skyerの案（変更の可能性あり）</div>
+  </div>
+</div></section>
+
+<section id="phase" class="band-navy"><div class="wrap">
+  <h2><span class="no">02</span>2段階で進めます</h2>
+  <p class="sub">夜間飛行の承認を待つあいだも、日没前の観察から始めます</p>
+
+  <div class="two">
+    <div class="phase">
+      <span class="tag">第1段階</span>
+      <h4>日没前の観察</h4>
+      <div class="when">1月上旬〜（条件が整い次第）</div>
+      <ul>
+        <li>時間帯：16時台 〜 日の入りまで</li>
+        <li>操縦者が機体を直接見える範囲で飛行</li>
+        <li>シカの出没場所と時刻の記録のみ。音は出さない</li>
+      </ul>
+      <p><span class="chip c-ask">要確認</span>　人口集中地区に当たらないこと、信号機・踏切・住宅などから30m以上離れて飛べる区間であることを、現地で確かめてから実施します。</p>
+    </div>
+    <div class="phase">
+      <span class="tag">第2段階</span>
+      <h4>夜間の観察と追い払いの試行</h4>
+      <div class="when">1月下旬〜2月（国の承認を受けてから）</div>
+      <ul>
+        <li>時間帯：日の入り後 〜 23時台</li>
+        <li>赤外線カメラでの記録に加え、音で線路から離す方法を試す</li>
+        <li>開始時期は国の審査の進み具合で前後します</li>
+      </ul>
+      <p><span class="chip c-plan">予定</span>　承認が出る前に夜間の飛行は行いません。</p>
+    </div>
+  </div>
+
+  <h3>なぜ分けられるのか：16時台は「夜間」に当たりません</h3>
+  <p>航空法の「夜間」は、国立天文台が発表する日の入りから日の出までを指します。1月の鳥取の日の入りは次のとおりで、16時台は昼間の扱いです。</p>
+  <div class="tbl"><table>
+    <thead><tr><th>日付（令和9年）</th><th>日の入り</th><th>夜間飛行の承認が要る時間帯</th></tr></thead>
+    <tbody>
+      <tr><td>1月1日</td><td class="big">17:01</td><td>17:01 以降</td></tr>
+      <tr><td>1月15日</td><td class="big">17:13</td><td>17:13 以降</td></tr>
+      <tr><td>1月31日</td><td class="big">17:29</td><td>17:29 以降</td></tr>
+    </tbody>
+  </table></div>
+  <p>※国立天文台 暦計算室の鳥取（北緯35.5度・東経134.23度）の値。若桜線の沿線は数分ずれるため、飛行日ごとに日の入り時刻を確認して記録します。</p>
+</div></section>
+
+<section id="law"><div class="wrap">
+  <h2><span class="no">03</span>国（航空法）の手続き</h2>
+  <p class="sub">申請先は国土交通省 大阪航空局。飛行経路を特定して申請します</p>
+
+  <div class="tbl"><table>
+    <thead><tr><th>手続き</th><th>要否</th><th>理由・補足</th></tr></thead>
+    <tbody>
+      <tr><td>夜間飛行の承認</td><td><span class="mk">必要</span></td><td>日の入り後に飛行するため</td></tr>
+      <tr><td>目視外飛行の承認</td><td><span class="mk">必要になる見込み</span></td><td>「目視」は操縦者本人が自分の目で見ることを指し、補助者が見ていても目視には当たらない。夜間に長い区間を飛ぶには、この承認を併せて受ける必要がある</td></tr>
+      <tr><td>人・物件から30m未満の承認</td><td><span class="chip c-ask">要確認</span></td><td>レールや路盤は対象外。信号機・踏切設備・住宅・道路上の車両などは対象。区間ごとに距離を測って判断する</td></tr>
+      <tr><td>人口集中地区の上空の許可</td><td><span class="chip c-ask">要確認</span></td><td>沿線が人口集中地区に当たるかを国の地図で確認する</td></tr>
+      <tr><td>独自の飛行マニュアル</td><td><span class="mk">必要</span></td><td>国の標準マニュアルは夜間の目視外飛行を認めていないため、本実証専用の安全手順書を作成して申請に添付する</td></tr>
+      <tr><td>鉄道の管理者との調整</td><td><span class="mk">必要</span></td><td>鉄道の上を飛行する場合は、管理者と調整しその指示に従うことが国の定める条件</td></tr>
+      <tr><td>飛行計画の通報・飛行日誌</td><td><span class="mk">必要</span></td><td>飛行のつど、国のシステムへ通報し、記録を残す</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>申請の組み立てで押さえる点</h3>
+  <div class="box">
+    <ul>
+      <li><strong>飛行経路を特定して申請します。</strong>「夜間における目視外飛行」は、場所を決めない包括的な申請ができない飛行に挙げられています。経路の地図は1申請につき5つまでです。<br>→ そのため、<span class="mk">対象区間と離着陸場所の確定が申請の前提</span>になります。</li>
+      <li><strong>国の標準マニュアルは使えません。</strong>場所を特定しない申請用の標準マニュアルには「夜間の目視外飛行は行わない。」と定められており、場所を特定する申請用も同じ趣旨です。</li>
+      <li><strong>列車の上空は通過させません。</strong>移動中の列車の上空を通過する飛行は、操縦者の技能証明が要件とされています。本実証はこれによらず、列車が来る前に線路上空から離れる運用とします（<a href="#safety">5 安全管理</a>）。</li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="schedule" class="band-pale"><div class="wrap">
+  <h2><span class="no">04</span>日程</h2>
+  <p class="sub">夜間の飛行開始日は「申請を出した日」で決まります</p>
+
+  <p>国は「飛行開始予定日の少なくとも10開庁日以上前」の申請を求めています。12月29日〜1月3日と1月11日（成人の日）は開庁日に数えません。</p>
+
+  <div class="tbl"><table>
+    <thead><tr><th>申請を出す日</th><th>規定上もっとも早い飛行開始</th><th>補足</th></tr></thead>
+    <tbody>
+      <tr class="ng"><td class="big">12月18日まで</td><td class="big">1月上旬</td><td>経過済み。1月上旬の夜間飛行開始はできません</td></tr>
+      <tr><td class="big">12月21日（月）</td><td class="big">1月8日〜12日ごろ</td><td>飛行マニュアルが未完成のため現実的でない</td></tr>
+      <tr class="hl"><td class="big">12月25日（金）</td><td class="big">1月15日〜18日ごろ</td><td><strong>目標とする申請日</strong></td></tr>
+      <tr class="hl"><td class="big">12月28日（月）</td><td class="big">1月18日〜19日ごろ</td><td><strong>年内に申請できる最終日</strong></td></tr>
+      <tr><td class="big">1月5日（火）</td><td class="big">1月20日〜21日ごろ</td><td>年明けに申請する場合</td></tr>
+      <tr><td class="big">1月18日（月）</td><td class="big">2月1日〜2日ごろ</td><td></td></tr>
+    </tbody>
+  </table></div>
+  <p>※開始日に幅があるのは、10開庁日の数え方（申請日・飛行日を含むか）が国の資料に明記されていないためです。</p>
+
+  <div class="box alert">
+    <h4>表の日付は「不備なく審査が進んだ場合」の最短です</h4>
+    <p>国は、不備があると間に合わないことがあるため「3〜4週間程度の余裕」を持った申請を呼びかけています。本実証は専用の飛行マニュアルを添付する申請で、追加の確認が入る可能性があります。<span class="mk">夜間の飛行開始は1月下旬〜2月を見込み</span>、それまでは第1段階（日没前の観察）を進めます。</p>
+  </div>
+
+  <h3>全体の工程（予定）</h3>
+  <div class="gantt"><div class="g">
+    <div class="h l" style="background:var(--navy-deep);color:#fff">作業</div>
+    <div class="h">12/21<br>の週</div><div class="h off">12/28<br>の週<br>(年末年始)</div><div class="h">1/4<br>の週</div><div class="h">1/11<br>の週</div><div class="h">1/18<br>の週</div><div class="h">1/25<br>の週</div><div class="h">2/1<br>の週</div><div class="h">2/8<br>の週</div><div class="h">2/15<br>の週</div><div class="h">2/22<br>の週</div>
+
+    <div class="l">対象区間・離着陸場所の確定</div>
+    <div class="b1">確定</div><div class="x"></div><div class="b1">現地確認</div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+
+    <div class="l">役場へのご説明・住民周知</div>
+    <div class="b2">ご説明の依頼</div><div class="x"></div><div class="b2">ご説明</div><div class="b2">回覧</div><div class="b2">回覧</div><div></div><div></div><div></div><div></div><div></div>
+
+    <div class="l">国への申請・審査</div>
+    <div class="b3">事前相談・申請</div><div class="x">閉庁</div><div class="b3">審査</div><div class="b3">審査</div><div class="b3">審査</div><div></div><div></div><div></div><div></div><div></div>
+
+    <div class="l">第1段階　日没前の観察</div>
+    <div></div><div class="x"></div><div class="b5">観察</div><div class="b5">観察</div><div class="b5">観察</div><div class="b5">観察</div><div></div><div></div><div></div><div></div>
+
+    <div class="l">第2段階　夜間の観察・追い払い試行</div>
+    <div></div><div class="x"></div><div></div><div></div><div></div><div class="b4">承認後に開始</div><div class="b4">実施</div><div class="b4">実施</div><div class="b4">実施</div><div class="b4">実施</div>
+  </div></div>
+  <p>※skyerの案です。第2段階の開始は国の承認時期によって前後します。3月は結果のとりまとめと報告に充てます。</p>
+
+  <h3>直近の段取り</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>期日</th><th>内容</th><th>担当</th></tr></thead>
+    <tbody>
+      <tr><td class="big">12月21日（月）</td><td>若桜町役場・八頭町役場へご説明の依頼（ご返信の希望日 12月25日）／沿線が人口集中地区・空港周辺に当たるかを国の地図で確認</td><td>skyer</td></tr>
+      <tr><td class="big">12月21日〜22日</td><td>大阪航空局へ事前相談（夜間に鉄道沿線を飛ぶ申請の組み立て方）</td><td>skyer</td></tr>
+      <tr><td class="big">12月22日（火）</td><td>対象区間の起点・終点、離着陸場所の候補を確定</td><td>skyer・若桜鉄道様</td></tr>
+      <tr class="hl"><td class="big">12月25日（金）</td><td>飛行マニュアルを作成し、国へ申請（目標）</td><td>skyer</td></tr>
+      <tr><td class="big">12月28日（月）</td><td>年内に申請できる最終日</td><td>skyer</td></tr>
+      <tr><td class="big">1月上旬</td><td>役場へのご説明／回覧板のご依頼／日中の経路・障害物の確認／夜間飛行の訓練</td><td>skyer</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="safety"><div class="wrap">
+  <h2><span class="no">05</span>安全管理の考え方（案）</h2>
+  <p class="sub">若桜鉄道様と協議のうえ、飛行マニュアルとして確定します</p>
+
+  <div class="box green">
+    <h4>列車の運行を最優先にします</h4>
+    <p>協議では「列車が来る約10分前に線路上空を飛行し、音でシカを離す」方法を試す方針です。この場合も、<strong>ドローンは列車が到達する前に線路上空から離れ、列車の上空は通過させません。</strong></p>
+  </div>
+
+  <div class="tbl"><table>
+    <thead><tr><th>項目</th><th>考え方</th><th>状態</th></tr></thead>
+    <tbody>
+      <tr><td>列車との関係</td><td>列車の到達前に線路上空から退避する。退避の基準（何分前・どこへ）と、列車接近の連絡方法を取り決める</td><td><span class="chip c-wip">調整中</span></td></tr>
+      <tr><td>鉄道管理者との調整</td><td>飛行日・区間・時間を事前に共有し、指示に従う。安全が確認できた場合のみ飛行する</td><td><span class="chip c-wip">調整中</span></td></tr>
+      <tr><td>中止の基準</td><td>飛行範囲に車両や歩行者が近づいた場合、雨・強風の場合はただちに中止する</td><td><span class="chip c-plan">予定</span></td></tr>
+      <tr><td>事前の現地確認</td><td>日中に、飛行経路と周辺の障害物（樹木・電線・建物）を確認して経路を決める</td><td><span class="chip c-plan">予定</span></td></tr>
+      <tr><td>機体の灯火・離着陸場所の照明</td><td>機体の向きが分かる灯火を点け、離着陸場所は照明で明るくする</td><td><span class="chip c-plan">予定</span></td></tr>
+      <tr><td>操縦者</td><td>夜間飛行の訓練を終えた者に限る。訓練の記録を残す</td><td><span class="chip c-plan">予定</span></td></tr>
+      <tr><td>住宅への配慮</td><td>人や建物の上を避けて飛行する。住宅の近くでは音を出さない、短時間にとどめる</td><td><span class="chip c-plan">予定</span></td></tr>
+      <tr><td>保険</td><td>機体の保険と第三者への賠償責任保険を手配したうえで実施する</td><td><span class="chip c-plan">予定</span></td></tr>
+      <tr><td>映像の取り扱い</td><td>カメラは線路側に向ける。人や車が映り込んだ映像は調査以外に使わない。県への報告に使う場合は、人や車が分からないよう処理する</td><td><span class="chip c-plan">予定</span></td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="shuchi" class="band-navy"><div class="wrap">
+  <h2><span class="no">06</span>自治体・住民の皆さまへの周知</h2>
+  <p class="sub">夜に音と光が出るため、飛行の前にお知らせします</p>
+
+  <h3>若桜町役場・八頭町役場へご相談したいこと</h3>
+  <div class="cards">
+    <div class="card"><span class="lab">ご相談 1</span><span class="num" style="font-size:30px">実証内容のご説明</span><span class="note">目的・飛行時間帯・安全管理。30分程度</span></div>
+    <div class="card"><span class="lab">ご相談 2</span><span class="num" style="font-size:30px">ご担当課へのお取り次ぎ</span><span class="note">鳥獣被害対策のご担当課を想定しています</span></div>
+    <div class="card"><span class="lab">ご相談 3</span><span class="num" style="font-size:30px">住民周知の進め方</span><span class="note">回覧板の時期、区長様へのご依頼の手順</span></div>
+  </div>
+
+  <h3>回覧板用チラシ（原稿案）</h3>
+  <p>うすい緑色の欄は、区間と日程が確定してから記入します。役場のご意見を伺って修正します。</p>
+
+  <div class="flyer">
+    <p class="ft">夕方から夜に、線路の上を<br>ドローンが飛びます</p>
+    <p class="fs">若桜線の沿線で、シカが線路に入るのを防ぐための調査を行います</p>
+    <p>地域の皆さまへ<br>株式会社skyer（スカイヤー）と申します。このたび、若桜鉄道株式会社様と協議のうえ、若桜線の沿線で<strong>シカが線路に入り、列車とぶつかることを防ぐための調査</strong>を行います。鳥取県の補助事業（ドローン社会実装モデル創出支援補助金）として実施するものです。<br>ドローンが夕方から夜に飛ぶため、音や光でお気づきになることがあると思います。事前にお知らせいたします。</p>
+
+    <h5>いつ・どこで</h5>
+    <div class="tbl"><table>
+      <tr><th>期間</th><td><span class="blank">　　　年　　月　　日 〜 　　月　　日　</span></td></tr>
+      <tr><th>時間帯</th><td>夕方から夜（おおむね16時ごろ〜23時ごろのうち、数時間）</td></tr>
+      <tr><th>場所</th><td>若桜線の線路沿い <span class="blank">　　　　　　　　　　　　</span> の区間</td></tr>
+      <tr><th>飛ばす人</th><td>株式会社skyer（鳥取県の補助事業として実施）</td></tr>
+    </table></div>
+    <p>※雨や強風の日、急な予定変更で飛ばさない日もあります。</p>
+
+    <h5>何のために飛ばすのか</h5>
+    <ol>
+      <li><strong>シカがどこに出ているかを調べます。</strong>暗くても動物の体温が分かるカメラを使い、線路のそばにシカが出る場所や時間を記録します。</li>
+      <li><strong>音でシカを線路から離す方法を試します。</strong>効果があるかどうかはこれから調べる段階で、まだ分かっていません。</li>
+    </ol>
+
+    <h5>知っておいていただきたいこと</h5>
+    <ul>
+      <li><strong>音が出ます。</strong>住宅の近くでは音を出さない、短時間にとどめるなど、配慮して行います。</li>
+      <li><strong>夜に飛びます。</strong>航空法に基づき、国の承認を受けたうえで実施します。</li>
+      <li><strong>光が見えます。</strong>機体の位置が分かるように灯りを点けています。赤や緑の光が動いて見えることがあります。</li>
+      <li><strong>撮影について。</strong>カメラは線路と線路沿いを記録するために使い、人や住宅を撮影する目的ではありません。映り込んだ場合もシカの調査以外には使いません。鳥取県への報告に使う場合は、人や車が分からないように処理します。</li>
+      <li><strong>安全について。</strong>人や建物の上を避け、安全に配慮して実施します。</li>
+    </ul>
+
+    <h5>お問い合わせ先</h5>
+    <p>ご心配な点、「この時間は困る」といったご事情がありましたら、遠慮なくご連絡ください。<br>
+    <strong>株式会社skyer（スカイヤー）</strong><br>
+    現地責任者：<span class="blank">　氏名・連絡先　</span></p>
+  </div>
+</div></section>
+
+<section id="kakunin"><div class="wrap">
+  <h2><span class="no">07</span>ご確認・ご相談したい事項</h2>
+  <p class="sub">ここが決まると、申請と日程が確定します</p>
+
+  <h3>若桜鉄道様へ</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>番号</th><th>ご確認したいこと</th><th>必要な理由</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td class="big">1</td><td><strong>対象区間の起点と終点</strong>（約16kmの範囲。キロ程または駅名で）</td><td>国への申請は経路の特定が前提。地図は1申請5つまでのため、区間の分け方を決める必要がある</td></tr>
+      <tr class="hl"><td class="big">2</td><td><strong>16時台〜23時台の列車の運行時刻</strong>（最終列車を含む）</td><td>列車到達前に退避する時間の設計に必要</td></tr>
+      <tr><td class="big">3</td><td>協議で挙がった重点地点の正確な位置（15.7km付近の墓地周辺／7km付近／安部駅〜8km付近のカーブ）</td><td>協議メモからの転記のため、位置をご確認いただきたい</td></tr>
+      <tr><td class="big">4</td><td>列車の接近や運行変更を、飛行中の当社へ伝える方法</td><td>安全手順書に連絡体制として記載する</td></tr>
+      <tr><td class="big">5</td><td>離着陸場所として使わせていただける用地（駅構内・沿線の空き地など）と、その管理者</td><td>土地の管理者の了承が必要</td></tr>
+      <tr><td class="big">6</td><td>線路・駅などの鉄道施設の保有者（若桜町・八頭町の保有か）</td><td>国が求める「管理者との調整」の相手方を確定する</td></tr>
+      <tr><td class="big">7</td><td>実証へのご協力を示す書面（協議記録・同意書など）のご相談</td><td>国への申請に、管理者との調整結果として添付する</td></tr>
+      <tr><td class="big">8</td><td>保線用の車両への同乗が可能な日</td><td>線路沿いの柵を360度カメラで記録する</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>若桜町役場様・八頭町役場様へ</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>番号</th><th>ご確認したいこと</th></tr></thead>
+    <tbody>
+      <tr><td class="big">1</td><td>本件の窓口となるご担当課</td></tr>
+      <tr><td class="big">2</td><td>ご説明に伺える日時（12月25日（金）までにご教示いただけますと幸いです）</td></tr>
+      <tr><td class="big">3</td><td>回覧板の配布時期と、区長様へのご依頼の手順</td></tr>
+      <tr><td class="big">4</td><td>夜間に音を出すことについて、町として留意すべき事項（条例・過去の苦情など）</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>skyerが進めること</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>内容</th><th>状態</th></tr></thead>
+    <tbody>
+      <tr><td>大阪航空局への事前相談（夜間に鉄道沿線を飛ぶ申請の可否と組み立て方）</td><td><span class="chip c-ask">未実施</span></td></tr>
+      <tr><td>沿線が人口集中地区・空港周辺に当たるかの確認</td><td><span class="chip c-ask">未実施</span></td></tr>
+      <tr><td>信号機・踏切・住宅などからの距離の実測（区間ごと）</td><td><span class="chip c-ask">未実施</span></td></tr>
+      <tr><td>本実証専用の飛行マニュアルの作成</td><td><span class="chip c-ask">未着手</span></td></tr>
+      <tr><td>夜間飛行の訓練と記録</td><td><span class="chip c-plan">予定</span></td></tr>
+      <tr><td>役場へのご説明依頼・回覧板チラシ原稿</td><td><span class="chip c-ok">原稿作成済み</span></td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="src" class="band-pale"><div class="wrap">
+  <h2><span class="no">出典</span>根拠とした資料</h2>
+  <p>国の手続きに関する記述は、次の資料の原文を令和8年12月17日・19日に確認したものです。</p>
+  <ul class="src">
+    <li>国土交通省「無人航空機の飛行許可・承認手続」（申請は10開庁日以上前、3〜4週間の余裕）<br><a href="https://www.mlit.go.jp/koku/koku_fr10_000042.html">https://www.mlit.go.jp/koku/koku_fr10_000042.html</a></li>
+    <li>国土交通省「無人航空機の飛行に関する許可・承認の審査要領（カテゴリーⅡ飛行）」（夜間飛行・目視外飛行の基準、列車上空の通過）<br><a href="https://www.mlit.go.jp/koku/content/001866503.pdf">https://www.mlit.go.jp/koku/content/001866503.pdf</a></li>
+    <li>国土交通省「無人航空機に係る規制の運用における解釈について」（夜間・目視・物件の定義）<br><a href="https://www.mlit.go.jp/common/001303820.pdf">https://www.mlit.go.jp/common/001303820.pdf</a></li>
+    <li>国土交通省「航空局標準マニュアル①（場所を特定した申請）」「同②（場所を特定しない申請）」令和7年12月26日版<br><a href="https://www.mlit.go.jp/common/001975917.pdf">https://www.mlit.go.jp/common/001975917.pdf</a><br><a href="https://www.mlit.go.jp/common/001975920.pdf">https://www.mlit.go.jp/common/001975920.pdf</a></li>
+    <li>国土交通省「包括申請のご案内」（経路の特定が必要な飛行、地図は1申請5つまで）<br><a href="https://www.mlit.go.jp/koku/content/001490919.pdf">https://www.mlit.go.jp/koku/content/001490919.pdf</a></li>
+    <li>国土交通省「申請先一覧」（鳥取県は大阪航空局の管轄）<br><a href="https://www.mlit.go.jp/common/001110211.pdf">https://www.mlit.go.jp/common/001110211.pdf</a></li>
+    <li>国立天文台 暦計算室「各地のこよみ 鳥取 2027年1月」<br><a href="https://eco.mtk.nao.ac.jp/koyomi/dni/2027/s3201.html">https://eco.mtk.nao.ac.jp/koyomi/dni/2027/s3201.html</a></li>
+  </ul>
+</div></section>
+
+<footer><div class="wrap">
+  <p><strong>本資料は令和8年12月19日時点の整理です。</strong><br>「調整中」「要確認」「予定」と記した項目は確定していません。国の承認の可否と時期は、国土交通省の審査によります。</p>
+  <p>株式会社skyer　代表取締役 宇佐美 孝太<br>〒689-3214 鳥取県西伯郡大山町加茂3219-11　／　鳥取支店：SANDBOX TOTTORI（鳥取市浜坂1390-224）<br>https://skyer.info/</p>
+</div></footer>
+
+</body>
+</html>
