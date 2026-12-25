@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>若桜鉄道 出没予測システム（実証用 v0）</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <img class="logo" src="assets/logo_digital_fence.png" alt="DIGITAL FENCE">
+    <p class="hero-kicker">若桜鉄道 若桜線（郡家〜若桜 19.2km）</p>
+    <h1>出没予測システム<span class="ver">実証用 v0</span></h1>
+    <p class="hero-project">鳥取県ローカル鉄道の鳥獣衝突ゼロへ ― 出没予測AI×ドローン介入による汽車運航支障防止サービスの社会実装</p>
+    <p class="hero-sub">令和8年度 鳥取県ドローン社会実装モデル創出支援補助金 採択事業（事業期間：2027年3月31日まで）</p>
+  </div>
+</header>
+
+<nav class="nav" aria-label="ページ内メニュー">
+  <div class="wrap nav-in">
+    <a href="#overview">概要</a>
+    <a href="#map">地図</a>
+    <a href="#risk">リスクスコア</a>
+    <a href="#stats">集計</a>
+    <a href="#plan">実証計画</a>
+    <a href="https://usamikota.github.io/skyer-share/wakasa-night-flight-plan/">飛行までの段取り ↗</a>
+    <a href="#input" class="edit-only">データ投入</a>
+  </div>
+</nav>
+
+<div class="notice">
+  <div class="wrap">
+    <strong>この画面の予測は検証前の試算です。</strong>
+    スコアは過去の記録に重みを掛けた計算式（v0）で出しており、学習済みのAIではありません。当たる・減るといった効果は、2027年1〜2月の実証で確かめます。
+  </div>
+</div>
+
+<main>
+
+<!-- 1. 概要 -->
+<section id="overview" class="sec">
+  <div class="wrap">
+    <h2><span class="num">1</span>何を入れて、何が分かるか</h2>
+    <div class="flow">
+      <div class="flow-box">
+        <h3>入れるデータ</h3>
+        <ul>
+          <li><b>出没イベント</b>　衝突と鹿確認の記録（日時・キロ程・獣種）</li>
+          <li><b>巡回記録</b>　ドローン巡回の日時・拠点・検知の有無</li>
+          <li><b>環境特徴量</b>　天候・気温・積雪など</li>
+        </ul>
+      </div>
+      <div class="flow-arrow" aria-hidden="true">▶</div>
+      <div class="flow-box">
+        <h3>計算</h3>
+        <ul>
+          <li>線路を<b>100mごと</b>に区切って件数を数える</li>
+          <li><b>時間帯</b>と<b>月</b>の偏りを掛ける</li>
+          <li>重みはすべて画面に開示（v0）</li>
+        </ul>
+      </div>
+      <div class="flow-arrow" aria-hidden="true">▶</div>
+      <div class="flow-box flow-out">
+        <h3>得られる予測</h3>
+        <ul>
+          <li><b>リスクスコア 0〜100</b>（100m×時間帯）</li>
+          <li><b>高リスクの区間と時間帯</b></li>
+          <li>その日にドローンを向ける場所の目安</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+    <p class="note" id="kpiNote"></p>
+  </div>
+</section>
+
+<!-- 2. 地図 -->
+<section id="map" class="sec sec-tint">
+  <div class="wrap">
+    <h2><span class="num">2</span>地図で見る</h2>
+    <p class="lead">若桜線の沿線に、記録を1件ずつ点で置いています。線の色が濃いほど、その100mに記録が集まっています。</p>
+    <div class="map-tools">
+      <div class="btns" role="group" aria-label="表示範囲">
+        <button type="button" data-view="all" class="on">全線</button>
+        <button type="button" data-view="A">A拠点</button>
+        <button type="button" data-view="B">B拠点</button>
+      </div>
+      <div class="legend">
+        <span><i class="dot c-col"></i>衝突</span>
+        <span><i class="dot c-sig"></i>鹿確認</span>
+        <span class="edit-flag"><i class="dot c-pat"></i>巡回での検知</span>
+        <span><i class="ramp"></i>記録の集まり（薄い→濃い）</span>
+        <span><i class="zonebar"></i>巡回の拠点</span>
+      </div>
+    </div>
+    <div id="leaflet" class="mapbox" aria-label="若桜線の地図"></div>
+    <p class="note" id="mapNote"></p>
+    <p class="note">点の位置は、記録のキロ程を線路の形に沿った距離に置き換えた推定です（測量値ではなく、数十m程度ずれることがあります）。拡大すると、同じ地点の記録を線路の両側に積んで表示します（衝突は進行方向右、鹿確認は左。点の位置そのものは線路上です）。</p>
+  </div>
+</section>
+
+<!-- 3. リスクスコア -->
+<section id="risk" class="sec">
+  <div class="wrap">
+    <h2><span class="num">3</span>リスクスコア（100m × 時間帯）</h2>
+    <p class="lead">日付を選ぶと、その日のスコア（0〜100）を出します。毎日この表を出力して、巡回する場所と時間を決める使い方を想定しています。</p>
+
+    <div class="risk-ctrl">
+      <label>日付 <input type="date" id="riskDate"></label>
+      <label>表示する区間
+        <select id="riskRange">
+          <option value="top">スコア上位の100m区間</option>
+          <option value="A">A拠点のまわり（15.5〜17.5km）</option>
+          <option value="B">B拠点（5.0〜9.0km）</option>
+          <option value="all">記録のある全区間</option>
+        </select>
+      </label>
+      <label class="chk"><input type="checkbox" id="riskAllHours"> 24時間すべて表示</label>
+    </div>
+
+    <div class="zonecards" id="zoneCards"></div>
+
+    <div class="tablewrap">
+      <table class="heat" id="riskTable" aria-label="リスクスコア表"></table>
+    </div>
+    <div class="heat-legend"><span>低い</span><i class="ramp wide"></i><span>高い</span></div>
+    <p class="note"><b>A拠点（16.0〜16.6km）は区間全体を同じ値で表示しています。</b>100mごとの件数には差がありますが、踏査と巡回はこの区間全体を同じ重みで扱うと決めているためです。</p>
+
+    <div class="model">
+      <h3>このスコアの出し方（v0）</h3>
+      <p class="formula">スコア ＝ 100 × <b>場所</b> × <b>時間帯</b> × <b>月</b></p>
+      <table class="plain" id="weightTable"></table>
+      <ul class="caveats">
+        <li><b>学習済みAIではありません。</b>重みは仮に置いた値で、データから学習した値ではありません。記録が増えた段階で、LightGBMなどの学習モデル（v1）に置き換える前提です。</li>
+        <li><b>精度はまだ検証していません。</b>スコアが高い場所・時間に実際に出没するかは、2027年1〜2月の巡回記録と突き合わせて確かめます。</li>
+        <li><b>時間帯の偏りは列車が走る時間の記録です。</b>時刻が分かるのは<span id="timedN"></span>件で、ほとんどが衝突の記録です。列車が走らない時間の出没は記録されないため、記録のない時間帯も0にはしていません（下限<span id="tfVal"></span>）。</li>
+        <li><b>環境特徴量（天候・気温・積雪）はv0のスコアに使っていません。</b>v1の学習用に蓄積します。そのためv0では、日付は月の係数にだけ効きます。</li>
+        <li>鹿確認の記録数は、記録する側の体制にも左右されます（年度によって件数が大きく違います）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 4. 集計 -->
+<section id="stats" class="sec sec-tint">
+  <div class="wrap">
+    <h2><span class="num">4</span>集計</h2>
+
+    <div class="progress-card">
+      <div class="progress-head">
+        <h3>データの蓄積</h3>
+        <p class="progress-num"><b id="progNow"></b><span> / <span id="progGoal"></span>件（目標）</span></p>
+      </div>
+      <div class="progress-bar" role="img" id="progBar"><i id="progFill"></i></div>
+      <p class="note" id="progNote"></p>
+    </div>
+
+    <div class="charts">
+      <figure class="chart wide">
+        <figcaption><h3>キロ程別（100mごと）</h3><p id="capKm"></p></figcaption>
+        <div class="canvas tall"><canvas id="chKm"></canvas></div>
+        <details><summary>表で見る</summary><div class="tablewrap" id="tbKm"></div></details>
+      </figure>
+      <figure class="chart">
+        <figcaption><h3>駅間別</h3><p id="capSec"></p></figcaption>
+        <div class="canvas"><canvas id="chSec"></canvas></div>
+        <details><summary>表で見る</summary><div class="tablewrap" id="tbSec"></div></details>
+      </figure>
+      <figure class="chart">
+        <figcaption><h3>時間帯別</h3><p id="capHour"></p></figcaption>
+        <div class="canvas"><canvas id="chHour"></canvas></div>
+        <details><summary>表で見る</summary><div class="tablewrap" id="tbHour"></div></details>
+      </figure>
+      <figure class="chart">
+        <figcaption><h3>年度別の推移</h3><p id="capFy"></p></figcaption>
+        <div class="canvas"><canvas id="chFy"></canvas></div>
+        <details><summary>表で見る</summary><div class="tablewrap" id="tbFy"></div></details>
+      </figure>
+      <figure class="chart">
+        <figcaption><h3>月別</h3><p id="capMonth"></p></figcaption>
+        <div class="canvas"><canvas id="chMonth"></canvas></div>
+        <details><summary>表で見る</summary><div class="tablewrap" id="tbMonth"></div></details>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 5. 実証計画 -->
+<section id="plan" class="sec">
+  <div class="wrap">
+    <h2><span class="num">5</span>実証計画（12月14日時点の想定）</h2>
+    <p class="lead">2027年1〜2月に巡回し、2月下旬〜3月に検証と報告を行います。</p>
+    <div class="notice" style="margin:0 0 28px;border-radius:10px"><div style="padding:16px 20px">
+      <strong>この章の拠点・回数・時間帯・日数は、令和8年12月14日時点の想定です。</strong>
+      12月15日の若桜鉄道との協議を受けて見直しています。協議では、約16kmの区間を重点とし、時間帯は16〜23時台とする方針です（区間の起点・終点は調整中）。
+      最新の進め方は <a href="https://usamikota.github.io/skyer-share/wakasa-night-flight-plan/">飛行までの段取り</a> をご覧ください。
+    </div></div>
+
+    <div class="bases">
+      <div class="base">
+        <p class="base-tag">A拠点</p>
+        <h3>丹比〜若桜<br>16.0〜16.6km</h3>
+        <p class="base-freq">週<b>2</b>回</p>
+        <p id="baseA"></p>
+      </div>
+      <div class="base">
+        <p class="base-tag">B拠点</p>
+        <h3>隼〜安部〜八東<br>5〜8km台</h3>
+        <p class="base-freq">週<b>1</b>回</p>
+        <p id="baseB"></p>
+      </div>
+      <div class="base base-time">
+        <p class="base-tag">時間帯</p>
+        <h3>薄暮〜夜<br>19〜22時を重点</h3>
+        <p class="base-freq">週<b>3</b>回</p>
+        <p id="baseT"></p>
+      </div>
+    </div>
+
+    <h3 class="sub">1日の流れ（想定）</h3>
+    <ol class="dayflow">
+      <li><b>出発前</b>その日のリスクスコアを確認し、向かう拠点（AかB）を1つ決める</li>
+      <li><b>薄暮</b>現地で安全確認と機体の準備</li>
+      <li><b>19〜22時</b>重点時間帯にドローンで巡回し、出没の有無を記録する</li>
+      <li><b>巡回後</b>巡回記録と環境特徴量（天候・気温・積雪）を入力する</li>
+      <li><b>翌日まで</b>入力した記録を反映して、次の巡回日のスコアを出す</li>
+    </ol>
+    <p class="note">流れは想定です。時刻や列車運行との調整は、若桜鉄道と相談のうえ決めます。</p>
+
+    <h3 class="sub">スケジュール（仮）</h3>
+    <div class="tablewrap">
+      <table class="plain sched">
+        <thead><tr><th>時期</th><th>内容</th><th>日数</th></tr></thead>
+        <tbody>
+          <tr><td>2027年1月上旬</td><td>準備飛行</td><td class="r">3日</td></tr>
+          <tr><td>2027年1〜2月</td><td>集中期（A拠点 週2回・B拠点 週1回）</td><td class="r">12日</td></tr>
+          <tr><td>2027年2月中旬</td><td>補完</td><td class="r">4日</td></tr>
+          <tr><td>—</td><td>予備日</td><td class="r">1日</td></tr>
+          <tr><td>2027年2月下旬〜3月</td><td>検証・報告</td><td class="r">—</td></tr>
+          <tr><td>2027年3月31日</td><td>事業期間の終了</td><td class="r">—</td></tr>
+        </tbody>
+        <tfoot><tr><th colspan="2">飛行日数の合計</th><th class="r">20日</th></tr></tfoot>
+      </table>
+    </div>
+    <p class="note">日程は仮のもので、天候と若桜鉄道との調整により変わります。</p>
+  </div>
+</section>
+
+<!-- 6. データ投入（社内） -->
+<section id="input" class="sec sec-edit edit-only">
+  <div class="wrap">
+    <h2><span class="num">6</span>データ投入（社内用）</h2>
+    <p class="lead">ここで入れたデータは<b>この端末のブラウザの中だけ</b>に保存されます。ほかの人の画面には出ません。全員に見せるデータにするには、CSVを更新してサイトを配置し直します（READMEを参照）。</p>
+
+    <div class="input-grid">
+      <div class="card">
+        <h3>CSVをまとめて入れる</h3>
+        <p>列名は <code>sheet, date_raw, section, kilo, cause, year_hint</code>（日本語の「種別・日付・時刻・区間・キロ程・原因・年」も可）。キロ程がなく駅間名だけの行も入ります（駅間別の集計には入り、スコアには入りません）。</p>
+        <input type="file" id="csvFile" accept=".csv,text/csv,text/plain">
+        <textarea id="csvText" rows="5" placeholder="または、ここにCSVを貼り付け"></textarea>
+        <div class="row"><button type="button" id="csvPreview">内容を確認</button><button type="button" id="csvAdd" class="primary" disabled>追加する</button></div>
+        <div id="csvResult" class="result"></div>
+      </div>
+
+      <form class="card" id="evForm">
+        <h3>イベントを1件登録</h3>
+        <label>種別 <select name="type"><option value="衝突">衝突</option><option value="鹿確認">鹿確認</option></select></label>
+        <label>日付 <input type="date" name="date" required></label>
+        <label>時刻（分かれば） <input type="time" name="time"></label>
+        <label>キロ程（km・分かれば） <input type="number" name="km" step="0.001" min="0" max="19.2" placeholder="例 16.45"></label>
+        <label>駅間（キロ程がないとき） <select name="section" id="evSection"><option value="">—</option></select></label>
+        <label>獣種 <select name="species"><option value="鹿">鹿</option><option value="猪">猪</option><option value="小動物">小動物</option></select></label>
+        <button type="submit" class="primary">登録する</button>
+      </form>
+
+      <form class="card" id="patForm">
+        <h3>巡回記録</h3>
+        <label>日付 <input type="date" name="date" required></label>
+        <label>拠点 <select name="zone"><option value="A">A拠点</option><option value="B">B拠点</option></select></label>
+        <div class="two"><label>開始 <input type="time" name="start"></label><label>終了 <input type="time" name="end"></label></div>
+        <label>検知した頭数（0＝検知なし） <input type="number" name="count" min="0" step="1" value="0" required></label>
+        <label>検知したキロ程（km・分かれば） <input type="number" name="km" step="0.001" min="0" max="19.2"></label>
+        <label>検知した時刻（分かれば） <input type="time" name="time"></label>
+        <label>追い払い <select name="action"><option value="未実施">未実施</option><option value="実施">実施</option></select></label>
+        <label>その後の様子 <select name="result"><option value="">—</option><option value="線路から離れた">線路から離れた</option><option value="変化なし">変化なし</option><option value="分からない">分からない</option></select></label>
+        <button type="submit" class="primary">記録する</button>
+      </form>
+
+      <form class="card" id="envForm">
+        <h3>環境特徴量</h3>
+        <label>日付 <input type="date" name="date" required></label>
+        <label>時刻 <input type="time" name="time"></label>
+        <label>天候 <select name="weather"><option>晴れ</option><option>曇り</option><option>雨</option><option>小雨</option><option>雪</option></select></label>
+        <label>気温（℃） <input type="number" name="temp" step="0.1"></label>
+        <label>積雪（cm） <input type="number" name="snow" step="1" min="0"></label>
+        <label>風速（m/s） <input type="number" name="wind" step="0.1" min="0"></label>
+        <button type="submit" class="primary">記録する</button>
+        <p class="note">v0のスコアには使いません。v1の学習用にためておきます。</p>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>この端末に入っているデータ</h3>
+      <p id="localSummary"></p>
+      <div class="row wrapbtns">
+        <button type="button" id="dlRisk" class="primary">リスクCSVを出力（選択中の日付）</button>
+        <button type="button" id="dlEvents">イベントCSVを出力</button>
+        <button type="button" id="dlPatrols">巡回記録CSVを出力</button>
+        <button type="button" id="dlEnv">環境特徴量CSVを出力</button>
+        <button type="button" id="dlBackup">まとめて保存（JSON）</button>
+        <label class="filebtn">保存したJSONを読み込む<input type="file" id="loadBackup" accept=".json,application/json"></label>
+        <button type="button" id="clearLocal" class="danger">この端末の追加データを消す</button>
+      </div>
+      <details><summary>追加したデータの一覧</summary><div id="localLists"></div></details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><b>データ</b>　若桜鉄道株式会社の記録（2020年10月〜2026年6月の衝突・鹿確認）をもとに株式会社skyerが集計。列車番号と状況の記述は載せていません。</p>
+    <p><b>地図</b>　<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>（国土地理院）／線路の形と駅の位置：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p>
+    <p><b>運営</b>　株式会社skyer　<span id="buildInfo"></span></p>
+    <p class="modebar"><span id="modeLabel"></span> <a href="#" id="modeToggle"></a></p>
+  </div>
+</footer>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/chartjs/chart.umd.min.js"></script>
+<script src="js/config.js"></script>
+<script src="data/events.js"></script>
+<script src="data/track.js"></script>
+<script src="js/core.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
